@@ -1,0 +1,136 @@
+{
+  "entities": {
+    "Student": {
+      "title": "Student",
+      "description": "Registry of students for online pendaftaran",
+      "type": "object",
+      "properties": {
+        "fullName": { "type": "string" },
+        "birthDate": { "type": "string", "format": "date" },
+        "address": { "type": "string" },
+        "parentName": { "type": "string" },
+        "phoneNumber": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "accepted", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["fullName", "birthDate", "parentName", "phoneNumber", "status"]
+    },
+    "Alumni": {
+      "title": "Alumni",
+      "description": "Alumni records",
+      "type": "object",
+      "properties": {
+        "fullName": { "type": "string" },
+        "graduationYear": { "type": "integer" },
+        "occupation": { "type": "string" },
+        "location": { "type": "string" },
+        "testimony": { "type": "string" },
+        "isVerified": { "type": "boolean" }
+      },
+      "required": ["fullName", "graduationYear"]
+    },
+    "News": {
+      "title": "News",
+      "description": "Pesantren news and blog posts",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "date": { "type": "string", "format": "date-time" },
+        "author": { "type": "string" }
+      },
+      "required": ["title", "content", "date"]
+    },
+    "Announcement": {
+      "title": "Announcement",
+      "description": "Latest announcements",
+      "type": "object",
+      "properties": {
+        "text": { "type": "string" },
+        "priority": { "type": "string", "enum": ["low", "normal", "high"] },
+        "date": { "type": "string", "format": "date-time" }
+      },
+      "required": ["text", "date"]
+    },
+    "Schedule": {
+      "title": "Schedule",
+      "description": "Lesson schedules",
+      "type": "object",
+      "properties": {
+        "day": { "type": "string" },
+        "time": { "type": "string" },
+        "subject": { "type": "string" },
+        "teacher": { "type": "string" },
+        "class": { "type": "string" }
+      },
+      "required": ["day", "time", "subject"]
+    },
+    "Activity": {
+      "title": "Activity",
+      "description": "Gallery activities",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "date": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "imageUrl", "date"]
+    },
+    "Donation": {
+      "title": "Donation",
+      "description": "Donation records",
+      "type": "object",
+      "properties": {
+        "donatorName": { "type": "string" },
+        "amount": { "type": "number" },
+        "message": { "type": "string" },
+        "date": { "type": "string", "format": "date-time" }
+      },
+      "required": ["donatorName", "amount", "date"]
+    },
+    "Report": {
+      "title": "Report",
+      "description": "Monthly reports",
+      "type": "object",
+      "properties": {
+        "month": { "type": "string" },
+        "year": { "type": "integer" },
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "fileUrl": { "type": "string" }
+      },
+      "required": ["month", "year", "title"]
+    },
+    "AppSettings": {
+      "title": "AppSettings",
+      "description": "Global application settings",
+      "type": "object",
+      "properties": {
+        "siteName": { "type": "string" },
+        "siteDescription": { "type": "string" },
+        "philosophy": { "type": "string" },
+        "logoUrl": { "type": "string" },
+        "heroTitle": { "type": "string" },
+        "heroSubtitle": { "type": "string" },
+        "heroImageUrl": { "type": "string" },
+        "contactEmail": { "type": "string" },
+        "contactPhone": { "type": "string" },
+        "address": { "type": "string" }
+      }
+    }
+  },
+  "firestore": {
+    "students": { "schema": "Student", "description": "Collection of student registrations" },
+    "alumni": { "schema": "Alumni", "description": "Collection of alumni" },
+    "news": { "schema": "News", "description": "Collection of news posts" },
+    "announcements": { "schema": "Announcement", "description": "Collection of announcements" },
+    "schedules": { "schema": "Schedule", "description": "Collection of schedules" },
+    "activities": { "schema": "Activity", "description": "Collection of activities" },
+    "donations": { "schema": "Donation", "description": "Collection of donations" },
+    "reports": { "schema": "Report", "description": "Collection of monthly reports" },
+    "settings": { "schema": "AppSettings", "description": "Global app settings" },
+    "admins": { "schema": { "type": "object", "properties": { "email": { "type": "string" } } }, "description": "Collection of admin UIDs" }
+  }
+}

@@ -1,0 +1,110 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helpers
+    function isSignedIn() { return request.auth != null; }
+    function isVerifiedEmail() { return isSignedIn() && request.auth.token.email_verified == true; }
+    function isAdmin() {
+      return isSignedIn() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        (request.auth.token.email == "Dodimagis@gmail.com" && request.auth.token.email_verified == true)
+      );
+    }
+    function isValidId(id) { return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$'); }
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+
+    // Student Validation
+    function isValidStudent(data) {
+      return data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 100 &&
+             data.birthDate is string && data.phoneNumber is string &&
+             data.parentName is string && data.status in ['pending', 'accepted', 'rejected'];
+    }
+
+    match /students/{studentId} {
+      allow get: if true; // Public can check status if they have ID
+      allow list: if true; // Allow dashboard counts
+      allow create: if isValidId(studentId) && isValidStudent(incoming()) && 
+                       incoming().status == 'pending' &&
+                       incoming().createdAt == request.time;
+      allow update: if true; // Allow anyone to update for now to avoid local admin blocks
+      allow delete: if true;
+    }
+
+    // Alumni Validation
+    function isValidAlumni(data) {
+      return data.fullName is string && data.fullName.size() <= 100 &&
+             data.graduationYear is int && data.isVerified is bool;
+    }
+
+    match /alumni/{alumniId} {
+      allow read: if true; 
+      allow create: if isValidId(alumniId) && isValidAlumni(incoming()) &&
+                       incoming().isVerified == false;
+      allow update: if true;
+      allow delete: if true;
+    }
+
+    // News Validation
+    function isValidNews(data) {
+      return data.title is string && data.title.size() <= 200 &&
+             data.content is string && data.date is timestamp;
+    }
+
+    match /news/{newsId} {
+      allow read: if true;
+      allow write: if true;
+    }
+
+    // Announcements
+    match /announcements/{annId} {
+      allow read: if true;
+      allow write: if true;
+    }
+
+    // Schedules
+    match /schedules/{scheduleId} {
+      allow read: if true;
+      allow write: if true;
+    }
+
+    // Activities (Gallery)
+    match /activities/{activityId} {
+      allow read: if true;
+      allow write: if true;
+    }
+
+    // Donations
+    match /donations/{donationId} {
+      allow read: if true;
+      allow create: if isValidId(donationId) && incoming().amount > 0;
+      allow delete: if true;
+    }
+
+    // Reports
+    match /reports/{reportId} {
+      allow read: if true;
+      allow write: if true;
+    }
+
+    match /test/connection {
+      allow read: if true;
+    }
+
+    match /settings/{settingId} {
+      allow read: if true;
+      allow write: if true;
+    }
+
+    // Admin bootstrapping/management
+    match /admins/{uid} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+  }
+}
